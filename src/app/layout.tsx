@@ -19,6 +19,7 @@ import SmoothScroll from '@/components/site/SmoothScroll';
 import { CanvasNavigationBridge } from '@/components/site/CanvasNavigationBridge';
 import RouteProgress from '@/components/site/RouteProgress';
 import PostHogTracker from '@/components/site/PostHogTracker';
+import WhatsAppButton from '@/components/site/whatsapp-button/WhatsAppButton';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -84,6 +85,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <SiteToaster />
           {children}
           <ConditionalFooter />
+          <WhatsAppButton />
         </BookingProvider>
         </QueryProvider>
         <PageJsonLd placement='body-end' />

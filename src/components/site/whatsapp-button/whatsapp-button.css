@@ -1,0 +1,104 @@
+.wa-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.wa-fab__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-full);
+  background: var(--whatsapp);
+  color: var(--card);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--whatsapp) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--black) 18%, transparent);
+  text-decoration: none;
+  pointer-events: auto;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wa-fab__btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--whatsapp);
+  opacity: 0.45;
+  animation: wa-fab-pulse 2.4s ease-out infinite;
+  z-index: -1;
+}
+
+.wa-fab__btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.wa-fab__btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--whatsapp) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.wa-fab__label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: var(--card);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--black) 14%, transparent);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.wa-fab__btn:hover .wa-fab__label,
+.wa-fab__btn:focus-visible .wa-fab__label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@keyframes wa-fab-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .wa-fab {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .wa-fab--lifted {
+    bottom: 96px;
+  }
+
+  .wa-fab__btn {
+    width: 54px;
+    height: 54px;
+  }
+
+  .wa-fab__label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-fab__btn::before {
+    animation: none;
+  }
+}

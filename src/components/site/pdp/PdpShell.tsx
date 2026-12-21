@@ -158,10 +158,10 @@ export default function PdpShell({
 
   const nav: NavItem[] = [
     ...(overviewHtml ? [{ id: 'overview', label: 'Overview' }] : []),
-    { id: 'reviews', label: 'Reviews' },
     ...(days.length ? [{ id: 'itinerary', label: 'Itinerary' }] : []),
     ...(infoTabs.length ? [{ id: 'info', label: 'Holiday Information' }] : []),
     ...(knowItems.length ? [{ id: 'know', label: 'Need to Know' }] : []),
+    { id: 'reviews', label: 'Reviews' },
   ];
 
   const priceCard = (
@@ -233,7 +233,6 @@ export default function PdpShell({
 
                 <div className="vw-details">
                   {overviewHtml ? <VwOverview html={overviewHtml} /> : null}
-                  <VwReviews />
                   {days.length ? <VwItinerary days={days} /> : null}
                   {infoTabs.length ? (
                     <VwSection id="info" title="Holiday Information" sub="Read this to prepare for your holiday in the best way!">
@@ -252,6 +251,7 @@ export default function PdpShell({
                       </div>
                     </VwSection>
                   ) : null}
+                  <VwReviews />
                 </div>
               </div>
 
