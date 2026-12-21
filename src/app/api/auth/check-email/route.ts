@@ -1,30 +1,26 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { getUserRoles } from '@/lib/roles';
+import { canUseArea, resolvePermissions, type AccessArea } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Step one of the dashboard login (same flow as the CRM): is this email a
- * dashboard user? The login page only asks for the password once this says
- * yes. Profiles also hold website customers and agents, so "exists" alone is
- * not enough — the account needs an active dashboard role.
- *
- * Older profiles keep the address in `email`, newer ones in `email_address`,
- * so both are checked.
- */
+function readArea(value: unknown): AccessArea | null {
+  return value === 'dashboard' || value === 'cms' ? value : null;
+}
+
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json();
+    const { email, area: rawArea } = await request.json();
+    const area = readArea(rawArea);
     const normalized = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
     if (!EMAIL_RE.test(normalized)) {
       return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
     }
 
-    // ilike so a mixed-case stored address still matches; escape its wildcards.
     const pattern = normalized.replace(/[\\%_]/g, (c) => `\\${c}`);
 
     const [byEmailAddress, byEmail] = await Promise.all([
@@ -47,9 +43,10 @@ export async function POST(request: Request) {
 
     for (const id of ids) {
       const roles = await getUserRoles(id);
-      if (roles.length > 0) {
-        return NextResponse.json({ exists: true, access: true });
-      }
+      if (roles.length === 0) continue;
+      if (!area) return NextResponse.json({ exists: true, access: true });
+      const permissions = resolvePermissions(roles.map((r) => Number(r.role_id)));
+      if (canUseArea(permissions, area)) return NextResponse.json({ exists: true, access: true });
     }
 
     return NextResponse.json({ exists: true, access: false });

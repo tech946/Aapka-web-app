@@ -334,6 +334,7 @@
 .crm-login-primary:focus-visible,
 .crm-login-social:focus-visible,
 .crm-login-footer button:focus-visible,
+.crm-login-footer a:focus-visible,
 .crm-login-email-chip button:focus-visible,
 .crm-login-eye:focus-visible {
   outline: 2px solid var(--cl-orange);
@@ -363,7 +364,8 @@
   color: var(--cl-ink-soft);
 }
 
-.crm-login-footer button {
+.crm-login-footer button,
+.crm-login-footer a {
   padding: 0;
   border: 0;
   background: none;
@@ -377,6 +379,7 @@
   cursor: pointer;
 }
 
+.crm-login-footer a:hover,
 .crm-login-footer button:hover:not(:disabled) {
   color: #c2410c;
 }

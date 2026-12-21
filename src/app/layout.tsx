@@ -16,6 +16,7 @@ import ScrollReset from '@/components/site/ScrollReset';
 import GTMPageViewTracker from '@/components/GTMPageViewTracker';
 import { BookingProvider } from '@/context/BookingContext';
 import SmoothScroll from '@/components/site/SmoothScroll';
+import { CanvasNavigationBridge } from '@/components/site/CanvasNavigationBridge';
 import RouteProgress from '@/components/site/RouteProgress';
 import PostHogTracker from '@/components/site/PostHogTracker';
 
@@ -78,6 +79,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <ScrollReset />
           <PostHogTracker />
           <SmoothScroll />
+          <CanvasNavigationBridge />
           <ConditionalHeader />
           <SiteToaster />
           {children}

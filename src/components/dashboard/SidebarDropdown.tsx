@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useAreaPathname } from '@/hooks/use-area-pathname';
+import { cmsPublicHref } from '@/lib/access';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { NavItem } from './nav-config';
 
@@ -18,7 +19,7 @@ interface SidebarDropdownProps {
 }
 
 export function SidebarDropdown({ item, icon, isCollapsed, emptyLabel }: SidebarDropdownProps) {
-  const pathname = usePathname() || '';
+  const pathname = useAreaPathname();
   const [isOpen, setIsOpen] = useState(false);
   const [flyoutTop, setFlyoutTop] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -83,7 +84,7 @@ export function SidebarDropdown({ item, icon, isCollapsed, emptyLabel }: Sidebar
         return (
           <Link
             key={child.href}
-            href={child.href}
+            href={cmsPublicHref(child.href)}
             className={`sidebar_dropdown_item ${isActive ? 'active' : ''}`}
             aria-current={isActive ? 'page' : undefined}
             onClick={() => isCollapsed && setIsOpen(false)}
@@ -120,7 +121,7 @@ export function SidebarDropdown({ item, icon, isCollapsed, emptyLabel }: Sidebar
         {isOpen && (
           <div className='sidebar_flyout' role='menu' style={{ top: flyoutTop }}>
             {item.navigateParent && href ? (
-              <Link href={href} className='sidebar_flyout_title sidebar_flyout_title--link' onClick={() => setIsOpen(false)}>
+              <Link href={cmsPublicHref(href)} className='sidebar_flyout_title sidebar_flyout_title--link' onClick={() => setIsOpen(false)}>
                 {item.label}
               </Link>
             ) : (
@@ -138,7 +139,7 @@ export function SidebarDropdown({ item, icon, isCollapsed, emptyLabel }: Sidebar
     <div className='sidebar-dropdown' ref={rootRef}>
       {item.navigateParent && href ? (
         <div className={`${rowClass} sidebar_dropdown_row`}>
-          <Link href={href} className='sidebar_dropdown_nav' onClick={() => setIsOpen(true)}>
+          <Link href={cmsPublicHref(href)} className='sidebar_dropdown_nav' onClick={() => setIsOpen(true)}>
             <span className='sidebar_item_icon'>{icon}</span>
             <span className='sidebar_item_label'>{item.label}</span>
           </Link>

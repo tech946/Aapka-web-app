@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Modal } from 'antd';
 import {
+  BookOpen,
   ChevronDown,
   Globe,
   Lock,
@@ -16,8 +17,9 @@ import {
 } from 'lucide-react';
 import { EmailTemplatePreview } from './EmailTemplatePreview';
 import { useAccess } from '@/hooks/use-access';
+import { useAreaPathname } from '@/hooks/use-area-pathname';
 import { usePackageCategories } from '@/hooks/use-marketing-queries';
-import { PERMISSIONS } from '@/lib/access';
+import { CMS_HOME, DASHBOARD_HOME, DASHBOARD_LOGIN, PERMISSIONS, cmsPublicHref } from '@/lib/access';
 import { userDisplayName, userInitials } from '@/lib/user-display';
 import { useUserStore } from '@/store/user-store';
 import { useSidebarLayoutStore } from '@/store/sidebar-layout-store';
@@ -44,7 +46,7 @@ function useDismiss(open: boolean, close: () => void, ...refs: Array<React.RefOb
 }
 
 export function Header() {
-  const pathname = usePathname() || '/dashboard';
+  const pathname = useAreaPathname() || DASHBOARD_HOME;
   const router = useRouter();
   const { user, can, isSuperAdmin, roleLabel: roleName } = useAccess();
   const clearUser = useUserStore((s) => s.clearUser);
@@ -84,7 +86,7 @@ export function Header() {
         clearUser();
         localStorage.clear();
         sessionStorage.clear();
-        router.push('/auth/login');
+        router.push(DASHBOARD_LOGIN);
       } else {
         console.error('Logout failed');
       }
@@ -149,6 +151,12 @@ export function Header() {
                 </Link>
               )}
               {isSuperAdmin && (
+                <Link role='menuitem' className='header-menu__item' href={cmsPublicHref(CMS_HOME)} onClick={() => setMenuOpen(false)}>
+                  <BookOpen aria-hidden />
+                  Open CMS
+                </Link>
+              )}
+              {isSuperAdmin && (
                 <button
                   type='button'
                   role='menuitem'
@@ -196,7 +204,7 @@ export function Header() {
                 </span>
               )}
               {crumb.href ? (
-                <Link href={crumb.href} className='header-breadcrumbs__link'>
+                <Link href={cmsPublicHref(crumb.href)} className='header-breadcrumbs__link'>
                   {crumb.label}
                 </Link>
               ) : (

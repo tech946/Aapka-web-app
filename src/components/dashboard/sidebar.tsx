@@ -1,32 +1,30 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { PriceMasterModal } from '@/app/(dashboard)/dashboard/price-master/PriceMasterClient';
 import { PlatformFeeModal } from '@/app/(dashboard)/dashboard/platform-fee/PlatformFeeClient';
 import { useAccess } from '@/hooks/use-access';
 import { usePackageCategories } from '@/hooks/use-marketing-queries';
+import { useAreaPathname } from '@/hooks/use-area-pathname';
+import { cmsPublicHref } from '@/lib/access';
 import { useSidebarLayoutStore } from '@/store/sidebar-layout-store';
 import { SidebarDropdown } from './SidebarDropdown';
-import { buildNav, visibleNav, type NavItem } from './nav-config';
+import { buildNav, visibleNav, type NavItem, type NavSection } from './nav-config';
 
-export function Sidebar() {
-  const pathname = usePathname() || '';
-  const { permissions, landingPath } = useAccess();
-  const { data: rawCategories = [], isLoading: loadingCategories } = usePackageCategories(100);
+interface SidebarFrameProps {
+  sections: NavSection[];
+  homeHref: string;
+  brandName: string;
+  loadingChildren?: boolean;
+  onModal?: (modal: NavItem['modal']) => void;
+  children?: ReactNode;
+}
+
+function SidebarFrame({ sections, homeHref, brandName, loadingChildren, onModal, children }: SidebarFrameProps) {
+  const pathname = useAreaPathname();
   const isCollapsed = useSidebarLayoutStore((s) => s.isCollapsed);
   const hydrateCollapsed = useSidebarLayoutStore((s) => s.hydrateCollapsed);
-  const [modal, setModal] = useState<NavItem['modal'] | null>(null);
-
-  const categories = useMemo(
-    () =>
-      (rawCategories as Array<Record<string, unknown>>)
-        .map((c) => ({ id: String(c.id ?? c.category_id ?? ''), name: String(c.name ?? '') }))
-        .filter((c) => c.id && c.name),
-    [rawCategories],
-  );
-  const sections = useMemo(() => visibleNav(buildNav(categories), permissions), [categories, permissions]);
 
   useEffect(() => {
     hydrateCollapsed();
@@ -39,7 +37,7 @@ export function Sidebar() {
   return (
     <div className={`sidebar${isCollapsed ? ' collapsed' : ''}`} data-collapsed={isCollapsed}>
       <div className='sidebar_header'>
-        <Link href={landingPath} className='sidebar_brand' title='Aapka Tourism'>
+        <Link href={cmsPublicHref(homeHref)} className='sidebar_brand' title={brandName}>
           <img
             src='/brand/aapka-sun-mark.png'
             alt=''
@@ -49,7 +47,7 @@ export function Sidebar() {
             draggable={false}
             aria-hidden
           />
-          <span className='sidebar_brand_name'>Aapka Tourism</span>
+          <span className='sidebar_brand_name'>{brandName}</span>
         </Link>
       </div>
 
@@ -78,19 +76,19 @@ export function Sidebar() {
                     item={item}
                     icon={icon}
                     isCollapsed={isCollapsed}
-                    emptyLabel={item.navigateParent && loadingCategories ? 'Loading…' : undefined}
+                    emptyLabel={item.navigateParent && loadingChildren ? 'Loading…' : undefined}
                   />
                 );
               }
 
-              if (item.modal) {
+              if (item.modal && onModal) {
                 return (
                   <button
                     key={item.label}
                     type='button'
                     className='sidebar_item'
                     title={isCollapsed ? item.label : undefined}
-                    onClick={() => setModal(item.modal)}
+                    onClick={() => onModal(item.modal)}
                   >
                     <span className='sidebar_item_icon'>{icon}</span>
                     <span className='sidebar_item_label'>{item.label}</span>
@@ -102,7 +100,7 @@ export function Sidebar() {
               return (
                 <Link
                   key={item.label}
-                  href={item.href!}
+                  href={cmsPublicHref(item.href!)}
                   className={`sidebar_item ${isActive ? 'active' : ''}`}
                   title={isCollapsed ? item.label : undefined}
                   aria-current={isActive ? 'page' : undefined}
@@ -115,9 +113,37 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
-
-      <PriceMasterModal isOpen={modal === 'price-master'} onClose={() => setModal(null)} />
-      <PlatformFeeModal isOpen={modal === 'platform-fee'} onClose={() => setModal(null)} />
+      {children}
     </div>
   );
 }
+
+function DashboardSidebar() {
+  const { permissions, landingPath } = useAccess();
+  const { data: rawCategories = [], isLoading: loadingCategories } = usePackageCategories(100);
+  const [modal, setModal] = useState<NavItem['modal'] | null>(null);
+
+  const categories = useMemo(
+    () =>
+      (rawCategories as Array<Record<string, unknown>>)
+        .map((c) => ({ id: String(c.id ?? c.category_id ?? ''), name: String(c.name ?? '') }))
+        .filter((c) => c.id && c.name),
+    [rawCategories],
+  );
+  const sections = useMemo(() => visibleNav(buildNav(categories), permissions), [categories, permissions]);
+
+  return (
+    <SidebarFrame
+      sections={sections}
+      homeHref={landingPath}
+      brandName='Aapka Tourism'
+      loadingChildren={loadingCategories}
+      onModal={setModal}
+    >
+      <PriceMasterModal isOpen={modal === 'price-master'} onClose={() => setModal(null)} />
+      <PlatformFeeModal isOpen={modal === 'platform-fee'} onClose={() => setModal(null)} />
+    </SidebarFrame>
+  );
+}
+
+export { DashboardSidebar as Sidebar };

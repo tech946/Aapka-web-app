@@ -134,7 +134,7 @@ export default function CancellationPolicyPage() {
                 method.
               </li>
               <li>
-                Processing time: <strong>7–14 business days</strong>.
+                Processing time: <strong>15–30 business days</strong>.
               </li>
             </ul>
           </li>

@@ -11,7 +11,6 @@ import {
   Mail,
   Megaphone,
   Package,
-  FileCode2,
   Ship,
   Tag,
   UserCog,
@@ -19,7 +18,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { PERMISSIONS, hasPermission, type Permission } from '@/lib/access';
+import { CMS_HOME, DASHBOARD_HOME, PERMISSIONS, hasPermission, type AccessArea, type Permission } from '@/lib/access';
 
 export interface NavChild {
   href: string;
@@ -112,21 +111,7 @@ export function buildNav(categories: Array<{ id: string; name: string }>): NavSe
     },
     {
       label: 'Content',
-      items: [
-        {
-          label: 'Blogs',
-          icon: BookOpen,
-          href: '/dashboard/blogs',
-          permission: PERMISSIONS.BLOG_READ,
-          children: [
-            { href: '/dashboard/blogs', label: 'All posts', permission: PERMISSIONS.BLOG_READ },
-            { href: '/dashboard/blogs/new', label: 'Write a post', permission: PERMISSIONS.BLOG_WRITE },
-            { href: '/dashboard/blogs/categories', label: 'Categories', permission: PERMISSIONS.BLOG_TAXONOMY },
-            { href: '/dashboard/blogs/tags', label: 'Tags', permission: PERMISSIONS.BLOG_TAXONOMY },
-          ],
-        },
-        { label: 'SEO & Schema', icon: FileCode2, href: '/dashboard/seo', permission: PERMISSIONS.CMS_READ },
-      ],
+      items: [{ label: 'CMS', icon: BookOpen, href: CMS_HOME }],
     },
     {
       label: 'Team',
@@ -181,15 +166,21 @@ function humanize(segment: string): string {
 
 const looksLikeId = (segment: string) => /^\d+$/.test(segment) || /^[0-9a-f-]{16,}$/i.test(segment);
 
-export function breadcrumbsFor(pathname: string, sections: NavSection[]): Crumb[] {
-  const crumbs: Crumb[] = [{ label: 'Dashboard', href: '/dashboard' }];
-  if (pathname === '/dashboard' || pathname === '/dashboard/') return [{ label: 'Dashboard' }];
+const AREA_CRUMB: Record<AccessArea, { label: string; href: string }> = {
+  dashboard: { label: 'Dashboard', href: DASHBOARD_HOME },
+  cms: { label: 'CMS', href: CMS_HOME },
+};
+
+export function breadcrumbsFor(pathname: string, sections: NavSection[], area: AccessArea = 'dashboard'): Crumb[] {
+  const home = AREA_CRUMB[area];
+  const crumbs: Crumb[] = [{ label: home.label, href: home.href }];
+  if (pathname === home.href || pathname === `${home.href}/`) return [{ label: home.label }];
 
   let best: { trail: Crumb[]; href: string } | null = null;
   for (const section of sections) {
     for (const item of section.items) {
       const candidates: Array<{ trail: Crumb[]; href: string }> = [];
-      if (item.href && item.href !== '/dashboard') candidates.push({ trail: [{ label: item.label, href: item.href }], href: item.href });
+      if (item.href && item.href !== home.href) candidates.push({ trail: [{ label: item.label, href: item.href }], href: item.href });
       for (const child of item.children ?? []) {
         const trail: Crumb[] = [{ label: item.label, href: item.href }];
         if (child.label !== item.label && child.href !== item.href) trail.push({ label: child.label, href: child.href });
@@ -202,12 +193,12 @@ export function breadcrumbsFor(pathname: string, sections: NavSection[]): Crumb[
     }
   }
 
-  let rest = pathname.split('/').filter(Boolean).slice(1);
+  let rest = pathname.slice(home.href.length).split('/').filter(Boolean);
   if (best) {
     crumbs.push(...best.trail);
     rest = pathname.slice(best.href.length).split('/').filter(Boolean);
   }
-  let href = best?.href ?? '/dashboard';
+  let href = best?.href ?? home.href;
   for (const segment of rest) {
     href += `/${segment}`;
     if (looksLikeId(segment)) continue;

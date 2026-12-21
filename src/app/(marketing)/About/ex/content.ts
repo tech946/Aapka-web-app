@@ -80,7 +80,7 @@ export const ONE_ROOF = {
     { icon: 'sun', title: 'UAE Tours', text: 'Desert safaris, city tours and day trips across the Emirates.', href: holidaysHref('uae-tours') },
     { icon: 'ship', title: 'Marina Cruise', text: 'Dinner cruises on Dubai Marina, booked straight from our site.', href: holidaysHref('marina-cruise') },
     { icon: 'stamp', title: 'Oman Visa & Transport', text: 'Oman visa applications and transport, handled by our team.', href: '/visas/apply-for-oman-visa' },
-    { icon: 'sliders', title: 'Custom Packages', text: 'Tell us your dates, budget and pace, and we design the trip.', href: '/customize-your-package' },
+    { icon: 'sliders', title: 'Custom Packages', text: 'Tell us your dates, budget and pace, and we design the trip.', href: '/travel-enquiry' },
     { icon: 'tag', title: 'Limited Time Deals', text: 'Special prices on selected holidays for a short time.', href: holidaysHref(LIMITED_DEALS.key) },
     { icon: 'headset', title: '24x7 Connect', text: 'Our team is reachable at any hour of your trip.', href: '/contact' },
   ],

@@ -37,6 +37,7 @@ export function useAccess() {
     canVisit,
     isSuperAdmin: hasPermission(permissions, PERMISSIONS.ALL),
     landingPath: landingPathFor(permissions),
+    cmsLandingPath: landingPathFor(permissions, 'cms'),
     roleLabel: getRole(primaryRoleId)?.label ?? user?.primary_role?.role?.display_name ?? 'Dashboard user',
   };
 }

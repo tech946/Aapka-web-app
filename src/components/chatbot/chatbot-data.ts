@@ -83,13 +83,13 @@ export const CHAT_NODES: Record<string, ChatNode> = {
   'tours-customize': {
     id: 'tours-customize',
     answer:
-      'Use Customize Your Package to set dates, hotel, activities, and budget. Or submit a travel enquiry and our team will prepare a quote.',
+      'Submit a travel enquiry with your dates, hotel, activities and budget, and our team will prepare a quote.',
     options: [
       { label: 'Submit an enquiry', nextId: 'tours-enquiry' },
       { label: 'WhatsApp us', nextId: 'contact-whatsapp' },
       { label: 'How do I book?', nextId: 'booking-how' },
     ],
-    links: [{ label: 'Customize package', href: '/customize-your-package' }],
+    links: [{ label: 'Travel enquiry', href: '/travel-enquiry' }],
   },
   'tours-enquiry': {
     id: 'tours-enquiry',

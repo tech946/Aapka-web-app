@@ -186,3 +186,16 @@ export async function deleteTerm(kind: TaxonomyKind, id: string): Promise<void> 
   const { error } = await supabaseAdmin.from(TAXONOMY_META[kind].table).delete().eq('id', id);
   if (error) throw fromDbError(error);
 }
+
+function escapeLike(value: string): string {
+  return value.replace(/[\%_]/g, (c) => `\${c}`);
+}
+
+export async function isImageReferenced(url: string, fileName: string): Promise<boolean> {
+  const [cover, body] = await Promise.all([
+    supabaseAdmin.from(POSTS).select('id').eq('cover_image_url', url).limit(1),
+    supabaseAdmin.from(POSTS).select('id').ilike('content_html', `%${escapeLike(fileName)}%`).limit(1),
+  ]);
+  if (cover.error || body.error) return true;
+  return (cover.data?.length ?? 0) > 0 || (body.data?.length ?? 0) > 0;
+}

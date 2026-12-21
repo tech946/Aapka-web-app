@@ -5,6 +5,7 @@ import type { AccessUser } from '@/lib/access/server';
 import { badRequest, forbidden } from '@/lib/api/errors';
 import { sanitizeHtml } from '@/lib/sanitize-html';
 import { slugify } from '@/lib/slug';
+import { blogImageUrls, deleteRemovedBlogImages } from './images';
 import { readingMinutes } from './reading-time';
 import * as repo from './repository';
 import type { TaxonomyKind } from './constants';
@@ -80,8 +81,13 @@ export async function updatePost(id: string, input: BlogPostInput, user: AccessU
 
   const slug = await uniqueSlug(input.slug || existing.slug, input.title, id);
   const publishedAt = input.status === 'published' ? existing.publishedAt ?? new Date().toISOString() : existing.publishedAt;
-  await repo.updatePost(id, toRecord(input, slug, publishedAt), user.id);
+  const record = toRecord(input, slug, publishedAt);
+  await repo.updatePost(id, record, user.id);
   await repo.replacePostTags(id, input.tagIds);
+  await deleteRemovedBlogImages(
+    blogImageUrls(existing.contentHtml, existing.coverImageUrl),
+    blogImageUrls(record.content_html, record.cover_image_url)
+  );
 
   if (touchesLive) revalidatePublicBlog(existing.slug, slug);
   return repo.findPostById(id);
@@ -90,6 +96,7 @@ export async function updatePost(id: string, input: BlogPostInput, user: AccessU
 export async function deletePost(id: string): Promise<void> {
   const existing = await repo.findPostById(id);
   await repo.deletePost(id);
+  await deleteRemovedBlogImages(blogImageUrls(existing.contentHtml, existing.coverImageUrl), []);
   if (existing.status === 'published') revalidatePublicBlog(existing.slug);
 }
 

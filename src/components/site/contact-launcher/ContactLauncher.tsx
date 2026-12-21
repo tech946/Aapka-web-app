@@ -10,7 +10,7 @@ import { EnquiryPanel } from './EnquiryPanel';
 import { expertsOnline } from './lead';
 import './contact-launcher.css';
 
-const HIDDEN_ON = ['/dashboard', '/auth', '/checkout', '/thank-you', '/influencer', '/ref', '/agent'];
+const HIDDEN_ON = ['/dashboard', '/cms', '/login', '/auth', '/checkout', '/thank-you', '/influencer', '/ref', '/agent'];
 const LIFTED_ON = ['/holidays'];
 
 type PanelKind = 'chat' | 'enquiry';

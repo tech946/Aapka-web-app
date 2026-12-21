@@ -119,7 +119,6 @@ export const FOOTER = {
         { label: 'Offer Packages', href: holidaysHref('offer-packages') },
         { label: 'UAE Tours', href: holidaysHref('uae-tours') },
         { label: 'Marina Cruise', href: holidaysHref('marina-cruise') },
-        { label: 'Customize your package', href: '/customize-your-package' },
         { label: 'Travel enquiry', href: '/travel-enquiry' },
       ],
     },

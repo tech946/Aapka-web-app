@@ -9,7 +9,7 @@ import { PHONE_COUNTRIES, type PhoneCountryId } from '@/config/phone-countries';
 
 const SEEN_KEY = 'aapka-signup-popup';
 const DELAY_MS = 5000;
-const HIDDEN_ON = ['/dashboard', '/auth', '/checkout', '/thank-you', '/influencer', '/ref', '/agent'];
+const HIDDEN_ON = ['/dashboard', '/cms', '/login', '/auth', '/checkout', '/thank-you', '/influencer', '/ref', '/agent'];
 
 const COUNTRIES = PHONE_COUNTRIES;
 

@@ -20,7 +20,7 @@ const currentPath = cache(async (): Promise<string | null> => {
 const seoForRequest = cache(async (path: string) => getSeoForPath(path));
 
 function isPublic(path: string): boolean {
-  return !path.startsWith('/dashboard') && !path.startsWith('/auth') && !path.startsWith('/api');
+  return !path.startsWith('/dashboard') && !path.startsWith('/cms') && !path.startsWith('/auth') && !path.startsWith('/api');
 }
 
 export async function applyPageSeo(base: Metadata, explicitPath?: string): Promise<Metadata> {

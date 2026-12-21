@@ -17,7 +17,6 @@ export const STATIC_SEO_PAGES: SeoPageRef[] = [
   { key: '/founder-message', path: '/founder-message', label: 'Founder message', group: 'Main pages' },
   { key: '/travel-enquiry', path: '/travel-enquiry', label: 'Travel enquiry', group: 'Forms & services' },
   { key: '/plan-my-trip', path: '/plan-my-trip', label: 'Plan my trip', group: 'Forms & services' },
-  { key: '/customize-your-package', path: '/customize-your-package', label: 'Customise your package', group: 'Forms & services' },
   { key: '/visas/apply-for-oman-visa', path: '/visas/apply-for-oman-visa', label: 'Oman visa', group: 'Forms & services' },
   { key: '/oman-transport', path: '/oman-transport', label: 'Oman transport', group: 'Forms & services' },
   { key: '/become-partner', path: '/become-partner', label: 'Become a partner', group: 'Forms & services' },
@@ -46,7 +45,7 @@ export function normalizePath(path: string): string {
 
 export function seoKeyForPath(rawPath: string): string | null {
   const path = normalizePath(rawPath);
-  if (path.startsWith('/dashboard') || path.startsWith('/auth') || path.startsWith('/blogs') || path.startsWith('/api')) return null;
+  if (path.startsWith('/dashboard') || path.startsWith('/cms') || path.startsWith('/auth') || path.startsWith('/blogs') || path.startsWith('/api')) return null;
 
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'category' && parts.length === 3) return suffixKey('package', parts[2]);

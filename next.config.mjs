@@ -22,6 +22,7 @@ const nextConfig = {
   // Moved from experimental in Next.js 15
   serverExternalPackages: [],
   skipTrailingSlashRedirect: true,
+  allowedDevOrigins: ['cms.localhost'],
   async rewrites() {
     const posthogHost = (process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com').replace(/\/$/, '');
     const posthogAssets = posthogHost.replace('.i.posthog.com', '-assets.i.posthog.com');

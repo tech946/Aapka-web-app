@@ -6,7 +6,7 @@ import type Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { afterLoad } from '@/lib/after-load';
 
-const SKIP = ['/dashboard', '/auth', '/influencer', '/agent'];
+const SKIP = ['/dashboard', '/cms', '/login', '/auth', '/influencer', '/agent'];
 
 function scrollLocked(): boolean {
   return (

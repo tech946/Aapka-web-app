@@ -1,39 +1,46 @@
-import { PERMISSIONS, hasPermission, type Permission } from './permissions';
+import { PERMISSIONS, hasAnyPermission, hasPermission, type Permission } from './permissions';
+
+export type AccessArea = 'dashboard' | 'cms';
 
 export const DASHBOARD_HOME = '/dashboard';
+export const DASHBOARD_LOGIN = '/auth/login';
+export const CMS_ROOT = '/cms';
+export const CMS_HOME = '/cms/dashboard';
+export const CMS_LOGIN = '/cms/login';
 export const NO_DASHBOARD_ACCESS_PATH = '/';
 
-interface RouteRule {
-  prefix: string;
-  permission: Permission;
-}
+export const LEGACY_CMS_PATHS = ['/dashboard/blogs', '/dashboard/seo', '/cms/dashboard/blogs', '/cms/dashboard/seo'];
 
-const ROUTE_RULES: RouteRule[] = [
-  { prefix: '/dashboard/blogs/categories', permission: PERMISSIONS.BLOG_TAXONOMY },
-  { prefix: '/dashboard/blogs/tags', permission: PERMISSIONS.BLOG_TAXONOMY },
-  { prefix: '/dashboard/blogs/new', permission: PERMISSIONS.BLOG_WRITE },
-  { prefix: '/dashboard/blogs', permission: PERMISSIONS.BLOG_READ },
-  { prefix: '/dashboard/seo', permission: PERMISSIONS.CMS_READ },
-  { prefix: '/dashboard/users/new', permission: PERMISSIONS.USERS_WRITE },
-  { prefix: '/dashboard/users', permission: PERMISSIONS.USERS_READ },
-];
+export const AREA_HOME: Record<AccessArea, string> = { dashboard: DASHBOARD_HOME, cms: CMS_HOME };
+export const AREA_LOGIN: Record<AccessArea, string> = { dashboard: DASHBOARD_LOGIN, cms: CMS_LOGIN };
 
-const LANDING_ORDER = ['/dashboard/blogs', '/dashboard/seo', '/dashboard/users'];
+const CMS_PERMISSIONS: Permission[] = [PERMISSIONS.BLOG_READ, PERMISSIONS.CMS_READ];
 
-function matches(pathname: string, prefix: string): boolean {
+export function isSection(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-export function permissionForPath(pathname: string): Permission {
-  return ROUTE_RULES.find((rule) => matches(pathname, rule.prefix))?.permission ?? PERMISSIONS.ALL;
+export function isLegacyCmsPath(pathname: string): boolean {
+  return LEGACY_CMS_PATHS.some((prefix) => isSection(pathname, prefix));
+}
+
+export function areaForPath(pathname: string): AccessArea | null {
+  if (isSection(pathname, DASHBOARD_HOME)) return 'dashboard';
+  if (isSection(pathname, CMS_ROOT) && pathname !== CMS_LOGIN) return 'cms';
+  return null;
+}
+
+export function canUseArea(granted: readonly Permission[], area: AccessArea): boolean {
+  if (area === 'dashboard') return hasPermission(granted, PERMISSIONS.ALL);
+  return hasAnyPermission(granted, CMS_PERMISSIONS);
 }
 
 export function canAccessPath(granted: readonly Permission[], pathname: string): boolean {
-  if (!pathname.startsWith(DASHBOARD_HOME)) return true;
-  return hasPermission(granted, permissionForPath(pathname));
+  const area = areaForPath(pathname);
+  return area ? canUseArea(granted, area) : true;
 }
 
-export function landingPathFor(granted: readonly Permission[]): string {
-  if (hasPermission(granted, PERMISSIONS.ALL)) return DASHBOARD_HOME;
-  return LANDING_ORDER.find((path) => canAccessPath(granted, path)) ?? NO_DASHBOARD_ACCESS_PATH;
+export function landingPathFor(granted: readonly Permission[], area: AccessArea = 'dashboard'): string {
+  if (area === 'dashboard' && canUseArea(granted, 'dashboard')) return DASHBOARD_HOME;
+  return canUseArea(granted, 'cms') ? CMS_HOME : NO_DASHBOARD_ACCESS_PATH;
 }
