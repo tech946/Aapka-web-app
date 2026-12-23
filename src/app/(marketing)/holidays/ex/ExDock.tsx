@@ -1,105 +1,23 @@
-'use client';
-
-import { useEffect, useState, type RefObject } from 'react';
-import { createPortal } from 'react-dom';
-import { Check, ListFilter, SlidersHorizontal, X } from 'lucide-react';
-import { sortOptions } from './ExToolbar';
-
 type Props = {
-  anchor: RefObject<HTMLElement | null>;
-  filterCount: number;
-  onOpenFilters: () => void;
-  sort: string | null;
-  onSort: (value: string | null) => void;
+  count: number;
+  onOpen: () => void;
 };
 
-export default function ExDock({ anchor, filterCount, onOpenFilters, sort, onSort }: Props) {
-  const [shown, setShown] = useState(false);
-  const [sortOpen, setSortOpen] = useState(false);
-  const { options, current } = sortOptions(sort);
-
-  useEffect(() => {
-    const update = () => {
-      const el = anchor.current;
-      setShown(!!el && el.getBoundingClientRect().bottom < 0);
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [anchor]);
-
-  useEffect(() => {
-    if (!sortOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onResize = () => window.innerWidth > 767 && setSortOpen(false);
-    window.addEventListener('resize', onResize);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('resize', onResize);
-    };
-  }, [sortOpen]);
-
-  const host = typeof document === 'undefined' ? null : (document.querySelector('.ex') ?? document.body);
-
+function FunnelPlusIcon() {
   return (
-    <>
-      <div className={'exl-dock' + (shown ? ' is-visible' : '')} inert={!shown}>
-        <button type="button" className={'exl-dock__pill' + (sort ? ' is-on' : '')} aria-haspopup="dialog" onClick={() => setSortOpen(true)}>
-          <ListFilter aria-hidden="true" />
-          Sort by
-        </button>
-        <button type="button" className={'exl-dock__pill' + (filterCount ? ' is-on' : '')} aria-haspopup="dialog" onClick={onOpenFilters}>
-          <SlidersHorizontal aria-hidden="true" />
-          Filters
-          {filterCount ? <span className="exl-tool__count">{filterCount}</span> : null}
-        </button>
-      </div>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13.354 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14v6a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341l1.218-1.348" />
+      <path d="M16 6h6" />
+      <path d="M19 3v6" />
+    </svg>
+  );
+}
 
-      {sortOpen && host
-        ? createPortal(
-            <div className="exl-sheet" role="presentation">
-              <div className="exl-sheet__box" role="dialog" aria-modal="true" aria-labelledby="exl-sort-title">
-                <header className="exl-sheet__head">
-                  <h2 id="exl-sort-title">
-                    <ListFilter aria-hidden="true" />
-                    Sort By
-                  </h2>
-                  <button type="button" className="exl-sheet__close" onClick={() => setSortOpen(false)} aria-label="Close sort">
-                    <X aria-hidden="true" />
-                  </button>
-                </header>
-                <ul role="listbox" aria-label="Sort by">
-                  {options.map((o) => {
-                    const on = o.value === current.value;
-                    return (
-                      <li key={o.value}>
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={on}
-                          className={'exl-menu__option' + (on ? ' is-active' : '')}
-                          onClick={() => {
-                            onSort(o.value || null);
-                            setSortOpen(false);
-                          }}
-                        >
-                          {o.label}
-                          {on ? <Check aria-hidden="true" /> : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>,
-            host,
-          )
-        : null}
-    </>
+export default function ExDock({ count, onOpen }: Props) {
+  return (
+    <button type="button" className="exl-fab" aria-haspopup="dialog" aria-label={count ? `Filters and sort, ${count} applied` : 'Filters and sort'} onClick={onOpen}>
+      <FunnelPlusIcon />
+      {count ? <span className="exl-fab__count">{count}</span> : null}
+    </button>
   );
 }

@@ -79,7 +79,6 @@ function Tabs({ chips, active, onType }: { chips: Chip[]; active: string; onType
 export default function ExListing({ types, items, loading, active, onActiveChange }: Props) {
   const view = useListing(types, items, active);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const head = useRef<HTMLDivElement>(null);
 
   const title = active === 'all' ? LISTING.allTitle : view.label;
   const filterCount = view.livePicks + (active !== 'all' ? 1 : 0);
@@ -129,7 +128,7 @@ export default function ExListing({ types, items, loading, active, onActiveChang
 
         <div className="exl-listbg">
           <div className="ex-wrap">
-            <div className="exl-head" ref={head}>
+            <div className="exl-head">
               <h2 aria-live="polite">{loading ? 'Loading holidays…' : LISTING.heading(view.list.length, view.label)}</h2>
             </div>
 
@@ -180,7 +179,7 @@ export default function ExListing({ types, items, loading, active, onActiveChang
         </div>
       </section>
 
-      <ExDock anchor={head} filterCount={filterCount} onOpenFilters={() => setFiltersOpen(true)} sort={view.sort} onSort={view.changeSort} />
+      <ExDock count={filterCount + (view.sort ? 1 : 0)} onOpen={() => setFiltersOpen(true)} />
 
       <ExFilters
         open={filtersOpen}
@@ -189,9 +188,11 @@ export default function ExListing({ types, items, loading, active, onActiveChang
         active={active}
         picks={view.facets}
         range={view.range}
+        sort={view.sort}
         preview={view.preview}
-        onApply={(typeKey, picks, range) => {
+        onApply={(typeKey, picks, range, sort) => {
           view.applyFacets(picks, range);
+          view.changeSort(sort);
           if (typeKey !== active) onActiveChange(typeKey);
         }}
       />

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarRange, ChevronDown, Compass, LayoutGrid, Ship, Tag, X, Zap, type LucideIcon } from 'lucide-react';
 import type { FacetKey, FacetPicks, LiveFacet } from '@/components/site/listing/listing-facets';
+import { sortOptions } from './ExToolbar';
 import type { ListingPreview, PriceRange } from './useListing';
 
 type Chip = { key: string; label: string; count: number };
@@ -15,8 +16,9 @@ type Props = {
   active: string;
   picks: FacetPicks;
   range: PriceRange | null;
+  sort: string | null;
   preview: (typeKey: string, picks: FacetPicks, range: PriceRange | null) => ListingPreview;
-  onApply: (typeKey: string, picks: FacetPicks, range: PriceRange | null) => void;
+  onApply: (typeKey: string, picks: FacetPicks, range: PriceRange | null, sort: string | null) => void;
 };
 
 const ALL_KEY = 'all';
@@ -93,11 +95,13 @@ function Section({ title, defaultOpen, children }: { title: string; defaultOpen:
   );
 }
 
-export default function ExFilters({ open, onClose, chips, active, picks, range, preview, onApply }: Props) {
+export default function ExFilters({ open, onClose, chips, active, picks, range, sort, preview, onApply }: Props) {
   const [mounted, setMounted] = useState(false);
   const [type, setType] = useState(active);
   const [draft, setDraft] = useState<FacetPicks>(picks);
   const [price, setPrice] = useState<PriceRange | null>(range);
+  const [order, setOrder] = useState(sort);
+  const sorting = sortOptions(order);
   const result = useMemo(() => preview(type, draft, price), [preview, type, draft, price]);
   const bounds = result.bounds;
   const sliderValue: PriceRange | null = bounds ? [Math.max(bounds[0], price?.[0] ?? bounds[0]), Math.min(bounds[1], price?.[1] ?? bounds[1])] : null;
@@ -109,6 +113,7 @@ export default function ExFilters({ open, onClose, chips, active, picks, range, 
     setType(active);
     setDraft(picks);
     setPrice(range);
+    setOrder(sort);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -143,6 +148,22 @@ export default function ExFilters({ open, onClose, chips, active, picks, range, 
         </header>
 
         <div className="exl-modal__body">
+          <section className="exl-fsec exl-fsec--sort">
+            <p className="exl-fsec__title">Sort By</p>
+            <ul className="exl-ftypes">
+              {sorting.options.map((o) => {
+                const on = o.value === sorting.current.value;
+                return (
+                  <li key={o.value}>
+                    <button type="button" className={'exl-ftype' + (on ? ' is-on' : '')} aria-pressed={on} onClick={() => setOrder(o.value || null)}>
+                      {o.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
           <section className="exl-fsec">
             <p className="exl-fsec__title">Package Type</p>
             <ul className="exl-ftypes">
@@ -208,7 +229,7 @@ export default function ExFilters({ open, onClose, chips, active, picks, range, 
             type="button"
             className="exl-btn exl-btn--brand exl-modal__apply"
             onClick={() => {
-              onApply(type, draft, price);
+              onApply(type, draft, price, order);
               onClose();
             }}
           >

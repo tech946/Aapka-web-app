@@ -1643,7 +1643,7 @@
   .ex .pt-bar {
     position: fixed;
     right: 0;
-    bottom: 0;
+    bottom: var(--wa-strip, 0px);
     left: 0;
     z-index: 50;
   }
