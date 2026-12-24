@@ -127,7 +127,7 @@ export function BkCheck({
 export interface PaxRow {
   id: PaxId;
   label: string;
-  /** "8+ years · AED 1,700" */
+  /** "12+ years · AED 1,700" */
   hint: string;
   value: number;
   /** the minus button stops here */

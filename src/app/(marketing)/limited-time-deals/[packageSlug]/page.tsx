@@ -340,7 +340,7 @@ export default function LimitedTimeDealDetailPage() {
             onStep={updatePersonCount}
             rows={[
               { id: 'adult', label: 'Adult', hint: adultP ? `12+ years · ${money(adultP)}` : '12+ years', value: persons.adult, min: minAdults },
-              { id: 'child', label: 'Child', hint: childP ? `2–8 years · ${money(childP)}` : '2–8 years', value: persons.child, min: 0 },
+              { id: 'child', label: 'Child', hint: childP ? `2–11 years · ${money(childP)}` : '2–11 years', value: persons.child, min: 0 },
               { id: 'infant', label: 'Infant', hint: infantP ? `Under 2 · ${money(infantP)}` : 'Under 2', value: persons.infant, min: 0 },
             ]}
           />
@@ -385,7 +385,7 @@ export default function LimitedTimeDealDetailPage() {
           : {
               rows: [
                 { id: 'adult', label: 'Adult', hint: adultP ? `12+ years · ${money(adultP)}` : '12+ years', value: persons.adult, min: minAdults },
-                { id: 'child', label: 'Child', hint: childP ? `2–8 years · ${money(childP)}` : '2–8 years', value: persons.child, min: 0 },
+                { id: 'child', label: 'Child', hint: childP ? `2–11 years · ${money(childP)}` : '2–11 years', value: persons.child, min: 0 },
                 { id: 'infant', label: 'Infant', hint: infantP ? `Under 2 · ${money(infantP)}` : 'Under 2', value: persons.infant, min: 0 },
               ],
               onStep: updatePersonCount,

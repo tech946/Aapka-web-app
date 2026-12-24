@@ -373,7 +373,7 @@ export default function PackageBookingCard(props: PackageBookingCardProps) {
 
   const adultMin = isSoloTraveller ? 1 : Math.max(offerOrFlexible ? 2 : 1, Number(pkg?.min_adults) || 1);
   const ages = (id: PaxId, unit: number) => {
-    const age = id === 'adult' ? '8+ years' : id === 'child' ? '3–8 years' : '0–2 years';
+    const age = id === 'adult' ? '12+ years' : id === 'child' ? '3–11 years' : '0–2 years';
     return unit > 0 ? `${age} · ${money(unit)}` : age;
   };
   const soloPrice = prices.soloTravellerPrice ?? prices.adultPrice ?? pkg?.package_price;

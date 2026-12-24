@@ -226,8 +226,8 @@ export default function EnquiryForm() {
     travellers: (
       <>
         <div className="te-panel">
-          <Stepper label="Adults" hint="8 years and above" value={form.adults} onChange={(v) => set('adults', v)} />
-          <Stepper label="Children" hint="2 – 8 years" value={form.children_count} onChange={(v) => set('children_count', v)} />
+          <Stepper label="Adults" hint="12 years and above" value={form.adults} onChange={(v) => set('adults', v)} />
+          <Stepper label="Children" hint="2 – 11 years" value={form.children_count} onChange={(v) => set('children_count', v)} />
           <Stepper label="Infants" hint="Under 2 years" value={form.infant_count} onChange={(v) => set('infant_count', v)} />
         </div>
         {form.children_count > 0 && (

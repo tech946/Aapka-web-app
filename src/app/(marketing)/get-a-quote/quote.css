@@ -1,0 +1,56 @@
+.ex .gq-page .container {
+  max-width: calc(760px + 2 * var(--ex-gutter));
+}
+
+.ex .gq-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--te-r);
+  background: var(--card);
+  box-shadow: var(--te-shadow-lg);
+}
+
+.ex .gq-phone {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.ex .gq-group {
+  outline: none;
+  scroll-margin-top: calc(var(--ex-header) + 20px);
+}
+
+.ex .gq-row + .gq-row {
+  border-top: 1px solid var(--border);
+}
+
+.ex .gq-row .ui-error {
+  padding: 0 18px 14px;
+}
+
+.ex .gq-consent {
+  color: var(--te-soft);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.ex .gq-consent a {
+  color: var(--brand-edge);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .ex .gq-card {
+    padding: 20px var(--space-4);
+  }
+
+  .ex .gq-card .ui-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -39,6 +39,8 @@ const STRING_FIELDS = [
   'bed_type',
   'payment_mode',
   'currency',
+  'package_type',
+  'enquiry_message',
 ] as const;
 
 const POSITIVE_NUMBER_FIELDS = [

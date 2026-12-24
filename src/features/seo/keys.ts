@@ -16,6 +16,7 @@ export const STATIC_SEO_PAGES: SeoPageRef[] = [
   { key: '/journeys', path: '/journeys', label: 'Journeys', group: 'Main pages' },
   { key: '/founder-message', path: '/founder-message', label: 'Founder message', group: 'Main pages' },
   { key: '/travel-enquiry', path: '/travel-enquiry', label: 'Travel enquiry', group: 'Forms & services' },
+  { key: '/get-a-quote', path: '/get-a-quote', label: 'Get a quote', group: 'Forms & services' },
   { key: '/plan-my-trip', path: '/plan-my-trip', label: 'Plan my trip', group: 'Forms & services' },
   { key: '/visas/apply-for-oman-visa', path: '/visas/apply-for-oman-visa', label: 'Oman visa', group: 'Forms & services' },
   { key: '/oman-transport', path: '/oman-transport', label: 'Oman transport', group: 'Forms & services' },

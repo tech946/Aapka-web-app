@@ -69,7 +69,7 @@ const EXTRA_ICONS: Record<Extra['icon'], ReactNode> = {
 
 const MEDIA = Array.from(new Set(STEPS.map((s) => s.media).filter((m): m is string => !!m)));
 const indexOf = (id: StepId) => STEPS.findIndex((s) => s.id === id);
-const CHILD_AGES = [2, 3, 4, 5, 6, 7, 8];
+const CHILD_AGES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 interface Row {
   label: string;
@@ -310,8 +310,8 @@ export default function PlanFlow() {
       <>
         <QuestionHead title="Who is coming along?" sub="Count everyone travelling, including you." />
         <div className="pt-box">
-          <Counter label="Adults" hint="8 years and above" value={plan.adults} min={1} onChange={(v) => set('adults', v)} />
-          <Counter label="Children" hint="2 to 8 years" value={plan.children} max={8} onChange={setChildren} />
+          <Counter label="Adults" hint="12 years and above" value={plan.adults} min={1} onChange={(v) => set('adults', v)} />
+          <Counter label="Children" hint="2 to 11 years" value={plan.children} max={8} onChange={setChildren} />
           <Counter label="Infants" hint="Under 2 years" value={plan.infants} max={6} onChange={(v) => set('infants', v)} />
         </div>
         {plan.children > 0 ? (
