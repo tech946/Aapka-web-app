@@ -22,7 +22,7 @@ export const CONTACT = {
   email: 'info@aapkatourism.com',
   whatsappNumber: '971567809460',
   whatsappHref: 'https://wa.me/971567809460',
-  whatsappChatHref: 'https://wa.me/971567809460?text=Hi%20Shyam%20Ji,%20I%20would%20like%20to%20know%20more%20about%20Strangers%20Package%20of%20Dubai.',
+  whatsappChatHref: 'https://wa.me/971567809460?text=Hi%20Team%20AAPKA,%20I%20would%20like%20to%20know%20more%20about%20Latest%20Packages%20of%20Dubai',
   dubaiOffice: 'Office #10118, CBD Bank Building, Near Sharaf DG Metro Exit 1, Al Mankhool, Bur Dubai, UAE.',
   indiaOffice: 'India Office: 1522 B, Hemkunt Chambers 89, Nehru Place, Delhi 110019',
 };

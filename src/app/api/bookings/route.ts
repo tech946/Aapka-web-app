@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import { PERMISSIONS } from '@/lib/access';
+import { withPermission } from '@/lib/api/route';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 
 export const runtime = 'nodejs';
@@ -16,7 +18,7 @@ function getPackageIdFromBookingRow(b: Record<string, unknown>): string | null {
 }
 
 // GET - Fetch bookings/payments with pagination and search
-export async function GET(req: NextRequest) {
+export const GET = withPermission(PERMISSIONS.ALL, async (req) => {
   try {
     const searchParams = req.nextUrl.searchParams;
     const page = parseInt(searchParams.get('page') || '1');
@@ -111,4 +113,4 @@ export async function GET(req: NextRequest) {
       { status: 500 }
     );
   }
-}
+});
