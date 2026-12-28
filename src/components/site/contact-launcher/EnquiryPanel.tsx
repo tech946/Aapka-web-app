@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { CONTACT } from '@/components/site/site-config';
 import type { PhoneCountryId } from '@/config/phone-countries';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { Consent, PhoneField, TextField } from './LeadFields';
 import { PanelFrame } from './PanelFrame';
 import { submitLead, validateLead, type LeadErrors } from './lead';
@@ -24,6 +25,8 @@ export function EnquiryPanel({ hidden, onMinimize, onClose }: EnquiryPanelProps)
   const [errors, setErrors] = useState<LeadErrors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 
+  const tracking = useFormTracking('Quick enquiry');
+
   const clear = (field: keyof LeadErrors) => setErrors(({ [field]: _, ...rest }) => rest);
 
   const submit = async (e: FormEvent) => {
@@ -40,6 +43,7 @@ export function EnquiryPanel({ hidden, onMinimize, onClose }: EnquiryPanelProps)
         phone,
         message: `Quick enquiry from the website${planning ? ` · Planning for: ${planning}` : ''}`,
       });
+      tracking.sent();
       setStatus('sent');
     } catch {
       setStatus('failed');
@@ -68,7 +72,7 @@ export function EnquiryPanel({ hidden, onMinimize, onClose }: EnquiryPanelProps)
           </div>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} noValidate {...tracking.props}>
           <div className='cl-panel__lead'>
             <h3 className='cl-panel__heading'>Plan your trip with us</h3>
             <p className='cl-panel__intro'>Tell us a bit about you and a travel expert will call you back.</p>

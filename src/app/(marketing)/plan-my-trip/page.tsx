@@ -9,6 +9,7 @@ import './plan.css';
 const PAGE_METADATA: Metadata = {
   title: 'Plan My Trip | Aapka Tourism',
   description: 'Design your own Dubai holiday in a few quick steps. A travel expert sends you a tailored plan and price on WhatsApp within 24 hours.',
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 export function generateMetadata(): Promise<Metadata> {

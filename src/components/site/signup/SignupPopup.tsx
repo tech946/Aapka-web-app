@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { usePathname } from 'next/navigation';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { useIsEmbedded } from '@/hooks/use-is-embedded';
 import { ChevronDown, Loader2, X } from 'lucide-react';
 import './signup-popup.css';
@@ -67,6 +68,7 @@ export default function SignupPopup() {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const first = useRef<HTMLInputElement>(null);
+  const tracking = useFormTracking('Sign-up pop-up');
 
   const embedded = useIsEmbedded();
   const hidden = embedded || HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(p + '/'));
@@ -119,6 +121,7 @@ export default function SignupPopup() {
         }),
       });
       if (!res.ok) throw new Error('failed');
+      tracking.sent();
       setDone(true);
     } catch {
       setFailed(true);
@@ -151,7 +154,7 @@ export default function SignupPopup() {
               <>
                 <p className="su-sub">Get the latest Dubai holiday deals, new package announcements, travel ideas &amp; a whole lot more…</p>
 
-                <form className="su-form" onSubmit={submit} noValidate>
+                <form className="su-form" onSubmit={submit} noValidate {...tracking.props}>
                   <p className="su-form__title">Get in touch with us</p>
 
                   <div className="su-field">

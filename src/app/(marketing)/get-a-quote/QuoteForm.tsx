@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, Send } from 'lucide-react';
 import { PHONE_COUNTRIES } from '@/config/phone-countries';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { QUOTE_LIMITS, cleanPhoneInput, validateQuote, type PackageTypeOption, type QuoteCountryId, type QuoteErrors, type QuoteField, type QuoteInput } from '@/lib/quote-request/quote';
 import { ChoiceChips, Field, Stepper } from '../travel-enquiry/fields';
 
@@ -31,6 +32,7 @@ export default function QuoteForm({ packageTypes }: { packageTypes: PackageTypeO
   const [errors, setErrors] = useState<QuoteErrors>({});
   const [failure, setFailure] = useState('');
   const [sending, setSending] = useState(false);
+  const tracking = useFormTracking('Get a quote');
 
   function set<K extends keyof QuoteInput>(key: K, value: QuoteInput[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -72,6 +74,7 @@ export default function QuoteForm({ packageTypes }: { packageTypes: PackageTypeO
       });
       const result = (await res.json().catch(() => null)) as { success?: boolean; error?: string; errors?: QuoteErrors } | null;
       if (res.ok && result?.success) {
+        tracking.sent();
         router.push('/travel-enquiry/thank-you');
         return;
       }
@@ -86,7 +89,7 @@ export default function QuoteForm({ packageTypes }: { packageTypes: PackageTypeO
   const dialCode = PHONE_COUNTRIES.find((country) => country.id === form.country)?.code;
 
   return (
-    <form className="gq-card" onSubmit={submit} noValidate>
+    <form className="gq-card" onSubmit={submit} noValidate {...tracking.props}>
       <div className="ui-grid">
         <Field label="Full name" htmlFor={fieldId('name')} required wide error={errors.name}>
           <input

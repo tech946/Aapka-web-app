@@ -9,6 +9,7 @@ import Select from '@/components/site/ui/Select';
 import { addDaysIso, isoToday } from '@/components/site/ui/Calendar';
 import { CONTACT } from '@/components/site/site-config';
 import TrustBadge from '@/components/site/TrustBadge';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { COUNTRIES } from '@/lib/countries';
 import AttractionPicker from './AttractionPicker';
 import type { Attraction } from './use-attractions';
@@ -60,6 +61,7 @@ export default function EnquiryForm() {
   const [sending, setSending] = useState(false);
   const [openStep, setOpenStep] = useState<StepId | null>(STEPS[0].id);
   const [tours, setTours] = useState<Attraction[]>([]);
+  const tracking = useFormTracking('Travel enquiry');
 
   function set<K extends LeadField>(field: K, value: LeadFormData[K]) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -160,6 +162,7 @@ export default function EnquiryForm() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to submit lead');
+      tracking.sent();
       toast.success('Enquiry sent! We will contact you soon.');
       setTimeout(() => router.push('/travel-enquiry/thank-you'), 1000);
     } catch (err) {
@@ -404,7 +407,7 @@ export default function EnquiryForm() {
             <p className="te-hero__sub">Tell us what you’d love to do — we’ll reply on WhatsApp within 24 hours.</p>
           </header>
 
-          <form className="te-layout" onSubmit={onSubmit} noValidate>
+          <form className="te-layout" onSubmit={onSubmit} noValidate {...tracking.props}>
             <div className="te-main">
               {STEPS.map((step, i) => {
                 const required = 'required' in step && step.required;

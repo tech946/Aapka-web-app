@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import DeferredVideo from '@/components/site/DeferredVideo';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { afterLoad } from '@/lib/after-load';
 import { CONTACT } from '@/components/site/site-config';
 import {
@@ -69,6 +70,15 @@ const EXTRA_ICONS: Record<Extra['icon'], ReactNode> = {
 
 const MEDIA = Array.from(new Set(STEPS.map((s) => s.media).filter((m): m is string => !!m)));
 const indexOf = (id: StepId) => STEPS.findIndex((s) => s.id === id);
+const STEP_NAME: Partial<Record<StepId, string>> = {
+  type: 'Kind of trip',
+  when: 'Travel dates',
+  who: 'Travellers',
+  acts: 'Experiences',
+  hotel: 'Hotel',
+  extras: 'Extras',
+  budget: 'Budget',
+};
 const CHILD_AGES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 interface Row {
@@ -87,6 +97,7 @@ export default function PlanFlow() {
   const [tab, setTab] = useState('All');
   const [query, setQuery] = useState('');
   const [sheet, setSheet] = useState(false);
+  const tracking = useFormTracking('Plan my trip');
   const rootRef = useRef<HTMLDivElement>(null);
   const months = useMemo(() => nextMonths(12), []);
 
@@ -178,10 +189,12 @@ export default function PlanFlow() {
       setSending(true);
       window.setTimeout(() => {
         setSending(false);
+        tracking.sent();
         go('done');
       }, 900);
       return;
     }
+    tracking.filled(STEP_NAME[step.id] ?? '');
     setTried(false);
     setIndex((n) => Math.min(n + 1, STEPS.length - 1));
   }
@@ -607,8 +620,8 @@ export default function PlanFlow() {
           </ol>
         ) : null}
 
-        <form className="pt-form" onSubmit={onSubmit} noValidate>
-          <div className="pt-q" key={step.id}>
+        <form className="pt-form" onSubmit={onSubmit} noValidate {...tracking.props}>
+          <div className="pt-q" key={step.id} data-form-field={STEP_NAME[step.id]}>
             {views[step.id]}
           </div>
 

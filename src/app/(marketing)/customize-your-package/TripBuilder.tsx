@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import Link from 'next/link';
 import { Headset, MessageCircle } from 'lucide-react';
 import { CONTACT } from '@/components/site/site-config';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { formatMoney, priceTrip } from '@/lib/custom-trip/pricing';
 import type { TripCatalog, TripQuote } from '@/lib/custom-trip/types';
 import {
@@ -32,6 +33,16 @@ const QUESTION_TITLE: Record<QuestionId, string> = {
   experiences: 'What would you like to experience?',
   transfers: 'How would you like to get around?',
   visa: 'Do you need a UAE visa?',
+};
+
+const QUESTION_NAME: Record<QuestionId, string> = {
+  people: 'People',
+  when: 'Travel dates',
+  nights: 'Nights',
+  stay: 'Hotel',
+  experiences: 'Experiences',
+  transfers: 'Transfers',
+  visa: 'Visa',
 };
 
 type Phase = 'questions' | 'loading' | 'plan';
@@ -80,6 +91,8 @@ export default function TripBuilder({ catalog }: { catalog: TripCatalog | null }
   const [sent, setSent] = useState<TripRequestResult | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  const tracking = useFormTracking('Build your trip');
+  const { seen, filled } = tracking;
 
   const update = useCallback((patch: DraftPatch) => setDraft((current) => ({ ...current, ...(typeof patch === 'function' ? patch(current) : patch) })), []);
 
@@ -92,6 +105,10 @@ export default function TripBuilder({ catalog }: { catalog: TripCatalog | null }
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: 0 });
   }, [question, phase]);
+
+  useEffect(() => {
+    if (catalog) seen();
+  }, [catalog, seen]);
 
   const toTop = () => requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
@@ -141,7 +158,7 @@ export default function TripBuilder({ catalog }: { catalog: TripCatalog | null }
             setIndex(0);
           }}
         />
-        {modalOpen ? <DetailsModal selection={selection} notes={notesOf(draft)} sent={sent} onSent={setSent} onClose={() => setModalOpen(false)} /> : null}
+        {modalOpen ? <DetailsModal tracking={tracking} selection={selection} notes={notesOf(draft)} sent={sent} onSent={setSent} onClose={() => setModalOpen(false)} /> : null}
       </>
     );
   }
@@ -162,6 +179,7 @@ export default function TripBuilder({ catalog }: { catalog: TripCatalog | null }
 
   const next = () => {
     if (!ready) return;
+    filled(QUESTION_NAME[question]);
     if (last) setPhase('loading');
     else setIndex(position + 1);
     toTop();

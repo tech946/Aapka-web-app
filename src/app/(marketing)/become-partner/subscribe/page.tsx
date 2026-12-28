@@ -12,6 +12,7 @@ import { Check, Info, Loader2, Lock, Shield, Upload, X } from 'lucide-react';
 import Select from '@/components/site/ui/Select';
 import NavyHeader from '@/components/marketing/Header/NavyHeader';
 import NavyFooter from '@/components/marketing/Footer/NavyFooter';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { FR_FONTS } from '../../Home/foreigner/fonts';
 import '../../Home/foreigner/foreigner.css';
 import './subscribe.css';
@@ -21,6 +22,7 @@ function SubscribePageContent() {
   const searchParams = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingDocument, setIsUploadingDocument] = useState(false);
+  const tracking = useFormTracking('Become a partner');
   const [documentImageUrl, setDocumentImageUrl] = useState<string>('');
   const [documentPreview, setDocumentPreview] = useState<string>('');
   const [showDocumentExamples, setShowDocumentExamples] = useState(false);
@@ -171,6 +173,7 @@ function SubscribePageContent() {
 
       // Redirect to CCAvenue payment page
       if (data.redirectUrl && data.encRequest && data.accessCode) {
+        tracking.sent();
         toast.success('Redirecting to payment gateway...');
         // Create a form and submit it to CCAvenue
         const form = document.createElement('form');
@@ -301,7 +304,12 @@ function SubscribePageContent() {
         </p>
       </header>
 
-      <form onSubmit={handleSubmit} className='sp-card' noValidate>
+      <form
+        onSubmit={handleSubmit}
+        className='sp-card'
+        noValidate
+        {...tracking.props}
+      >
         <div className='sp-plan'>
           <span className='sp-plan__icon' aria-hidden='true'>
             <Shield />

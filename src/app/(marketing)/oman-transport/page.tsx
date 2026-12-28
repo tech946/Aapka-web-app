@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import Select from '@/components/site/ui/Select';
 import DateField from '@/components/site/ui/DateField';
 import { FactList, HelpCard, PageShell, SideCard } from '@/components/site/page/PageShell';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 
 const NATIONALITY_OPTIONS = [
   { value: 'india', label: 'India' },
@@ -84,6 +85,7 @@ Passengers must ensure that they:
 export default function OmanTransportPage() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const tracking = useFormTracking('Oman transport');
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [passportValidityAccepted, setPassportValidityAccepted] =
@@ -213,6 +215,7 @@ export default function OmanTransportPage() {
         throw new Error(data.error || 'Failed to submit');
       }
 
+      tracking.sent();
       toast.success(data.message || 'Enquiry submitted successfully!');
       setFormData({
         travelling_date: '',
@@ -251,7 +254,7 @@ export default function OmanTransportPage() {
         </>
       }
     >
-        <form className='xp-form' onSubmit={handleSubmit}>
+        <form className='xp-form' onSubmit={handleSubmit} {...tracking.props}>
           <div className='xp-section'>
             <h3 className='xp-section-title'>Passenger Details</h3>
             <div className='xp-form-grid'>

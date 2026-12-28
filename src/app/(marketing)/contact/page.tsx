@@ -8,6 +8,7 @@ import ExHeader from '../Home/ex/ExHeader';
 import { ExFooter } from '../Home/ex/ExSections';
 import { EX_FONTS } from '../Home/ex/fonts';
 import { CONTACT } from '@/components/site/site-config';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import '../Home/ex/ex.css';
 import './contact-ex.css';
 
@@ -114,6 +115,7 @@ function OfficeCard({ office }: { office: Office }) {
 export default function ContactPage() {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState(EMPTY);
+  const tracking = useFormTracking('Contact page');
 
   const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -136,6 +138,7 @@ export default function ContactPage() {
       });
       const result = await res.json();
       if (!res.ok || !result.success) throw new Error(result.error || 'Failed to submit query');
+      tracking.sent();
       toast.success('Thank you! We will call you soon.');
       setForm(EMPTY);
     } catch (error) {
@@ -178,7 +181,7 @@ export default function ContactPage() {
             <aside className="cx-side">
               <section className="cx-call" id="call-back" aria-labelledby="cx-call-title">
                 <h2 id="cx-call-title">Want us to call you?</h2>
-                <form className="cx-form" onSubmit={submit} noValidate>
+                <form className="cx-form" onSubmit={submit} noValidate {...tracking.props}>
                   <div className="cx-form__row">
                     <label className="cx-field">
                       <span>First Name*</span>

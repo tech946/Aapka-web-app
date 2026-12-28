@@ -5,6 +5,7 @@ import { Bus, Compass, Hotel, Loader2, MapPinned, UtensilsCrossed } from 'lucide
 import { toast } from 'sonner';
 import Select from '@/components/site/ui/Select';
 import { FactList, HelpCard, PageShell, SideCard } from '@/components/site/page/PageShell';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 
 const SERVICE_OPTIONS = [
   { value: 'hotel', label: 'Hotel' },
@@ -33,6 +34,7 @@ const REQ = <span className='xp-req'>*</span>;
 
 export default function B2BCollaborationPage() {
   const [loading, setLoading] = useState(false);
+  const tracking = useFormTracking('B2B collaboration');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [formData, setFormData] = useState({
@@ -155,6 +157,7 @@ export default function B2BCollaborationPage() {
         throw new Error(data.error || 'Failed to submit');
       }
 
+      tracking.sent();
       toast.success(
         data.message ||
           'Thank you. Our team will contact you shortly.'
@@ -198,7 +201,7 @@ export default function B2BCollaborationPage() {
         </>
       }
     >
-        <form className='xp-form' onSubmit={handleSubmit}>
+        <form className='xp-form' onSubmit={handleSubmit} {...tracking.props}>
           <div className='xp-section'>
             <h3 className='xp-section-title'>Company & contact</h3>
             <div className='xp-form-grid'>

@@ -39,7 +39,7 @@ export function resumePostHog(): void {
   posthog.startSessionRecording();
 }
 
-export function capturePostHogEvent(event: string, properties?: Record<string, unknown>): void {
+export function capturePostHogEvent(event: string, properties?: Record<string, unknown>, leaving = false): void {
   if (!started) return;
-  posthog.capture(event, properties);
+  posthog.capture(event, properties, leaving ? { send_instantly: true, transport: 'sendBeacon' } : undefined);
 }

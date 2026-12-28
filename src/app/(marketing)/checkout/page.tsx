@@ -37,6 +37,7 @@ import { useAddonNames, useAgentStatus } from '@/hooks/use-marketing-queries';
 import { AgentDiscountBadge } from '@/components/marketing/AgentDiscountPrice/AgentDiscountPrice';
 import ExHeader from '../Home/ex/ExHeader';
 import { EX_FONTS } from '../Home/ex/fonts';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import '../Home/ex/ex.css';
 import './checkout.css';
 
@@ -96,6 +97,7 @@ function CheckoutPageContent() {
     window.scrollTo(0, 0);
   }, []);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const tracking = useFormTracking('Checkout');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [paymentType, setPaymentType] = useState<'half' | 'full'>('full');
@@ -1040,6 +1042,7 @@ function CheckoutPageContent() {
       });
 
       document.body.appendChild(form);
+      tracking.sent();
       form.submit(); // Auto-submit form (like JavaScript in JSP example)
     } catch (error: any) {
       toast.error(error.message || 'Failed to initialize payment');
@@ -1192,7 +1195,7 @@ function CheckoutPageContent() {
           ) : null}
 
           <div className='co-body'>
-            <div className='co-main'>
+            <div className='co-main' {...tracking.props}>
               {passengers.map((passenger, index) => {
                 if (isOtherCountry && index > 0) return null;
 
@@ -2175,6 +2178,7 @@ function FileUpload({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       data-field={fieldKey}
+      data-form-field={label}
     >
       <span className='co-file__thumb'>
         {file && previewUrl ? (

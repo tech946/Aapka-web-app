@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { CONTACT } from '@/components/site/site-config';
+import type { FormTracking } from '@/hooks/use-form-tracking';
 import { formatDay, formatMoney } from '@/lib/custom-trip/pricing';
 import type { TripCatalog, TripQuote, TripSelection } from '@/lib/custom-trip/types';
 import TripSummary from './TripSummary';
@@ -222,12 +223,14 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
 }
 
 export function DetailsModal({
+  tracking,
   selection,
   notes,
   sent,
   onSent,
   onClose,
 }: {
+  tracking: FormTracking;
   selection: TripSelection;
   notes: string;
   sent: TripRequestResult | null;
@@ -278,6 +281,7 @@ export function DetailsModal({
         setFailure(body?.error || 'We could not send your trip. Please try again.');
         return;
       }
+      tracking.sent();
       onSent({ reference: body.reference ?? null, quote: body.quote });
     } catch {
       setFailure('We could not reach our server. Check your connection and try again.');
@@ -315,7 +319,7 @@ export function DetailsModal({
             </div>
           </div>
         ) : (
-          <form className="cb-modal__form" onSubmit={submit} noValidate>
+          <form className="cb-modal__form" onSubmit={submit} noValidate {...tracking.props}>
             <div className="cb-modal__body">
               <span className="cb-modal__art" aria-hidden="true">
                 <MapPinned />

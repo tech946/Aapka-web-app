@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import Select from '@/components/site/ui/Select';
 import DateField from '@/components/site/ui/DateField';
 import { HelpCard, PageShell, SideCard } from '@/components/site/page/PageShell';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 
 const ACCEPTED_IMAGE_TYPES = 'image/jpeg,image/jpg,image/png,image/webp';
 const ACCEPTED_DOC_TYPES =
@@ -47,6 +48,7 @@ function OmanVisaApplyContent() {
     null
   );
   const [photographFile, setPhotographFile] = useState<File | null>(null);
+  const tracking = useFormTracking('Oman visa');
   const [declaration1, setDeclaration1] = useState(false);
   const [declaration2, setDeclaration2] = useState(false);
   const [declaration3, setDeclaration3] = useState(false);
@@ -149,6 +151,7 @@ function OmanVisaApplyContent() {
         throw new Error('Invalid payment response');
       }
 
+      tracking.sent();
       toast.success('Redirecting to payment...');
 
       const form = document.createElement('form');
@@ -227,7 +230,11 @@ function OmanVisaApplyContent() {
         </>
       }
     >
-        <form onSubmit={handleSubmit} className='xp-form'>
+        <form
+          onSubmit={handleSubmit}
+          className='xp-form'
+          {...tracking.props}
+        >
           <div className='xp-section'>
             <h3 className='xp-section-title'>Personal details</h3>
             <div className='xp-form-grid'>

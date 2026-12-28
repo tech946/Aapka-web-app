@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronRight, IdCard, Mail, Phone } from 'lucide-react';
 import { toast } from 'sonner';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 import { PRICE, ROLES } from './content';
 
 type Key = 'role' | 'name' | 'email' | 'phone' | 'consent';
@@ -29,6 +30,7 @@ export default function JoinForm() {
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
+  const tracking = useFormTracking('Join program');
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -44,7 +46,7 @@ export default function JoinForm() {
   };
 
   return (
-    <form id="join" className="jp-form" onSubmit={submit} noValidate>
+    <form id="join" className="jp-form" onSubmit={submit} noValidate {...tracking.props}>
       <Field error={errors.role} icon={<b>?</b>}>
         <select
           className={'jp-field__select' + (role ? '' : ' is-empty')}

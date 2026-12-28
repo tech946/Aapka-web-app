@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, Phone } from 'lucide-react';
 import { PHONE_COUNTRIES, type PhoneCountryId } from '@/config/phone-countries';
 import type { BlogsContent } from '@/features/cms/pages/blogs';
 import { cmsSection, cmsText } from '@/features/cms/preview/markers';
+import { useFormTracking } from '@/hooks/use-form-tracking';
 
 type Field = 'name' | 'phone' | 'email';
 type Errors = Partial<Record<Field, string>>;
@@ -28,6 +29,7 @@ export function CallbackForm({ content }: { content: BlogsContent['callback'] })
   const [newsletter, setNewsletter] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const tracking = useFormTracking('Blog call back');
   const country = PHONE_COUNTRIES.find((c) => c.id === countryId) ?? PHONE_COUNTRIES[0];
 
   const submit = async (e: FormEvent) => {
@@ -51,6 +53,7 @@ export function CallbackForm({ content }: { content: BlogsContent['callback'] })
         }),
       });
       if (!res.ok) throw new Error('failed');
+      tracking.sent();
       setStatus('sent');
     } catch {
       setStatus('failed');
@@ -76,7 +79,7 @@ export function CallbackForm({ content }: { content: BlogsContent['callback'] })
         {content.text}
       </p>
 
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate {...tracking.props}>
         <label className={`bl-input${errors.name ? ' has-error' : ''}`}>
           <span>Full Name*</span>
           <input value={name} onChange={(e) => setName(e.target.value)} autoComplete='name' />

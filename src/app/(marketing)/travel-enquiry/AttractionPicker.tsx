@@ -43,7 +43,7 @@ export default function AttractionPicker({ value, onChange, invalid }: Attractio
   const list = results.data ?? [];
 
   return (
-    <div className={'te-tours' + (invalid ? ' is-invalid' : '')}>
+    <div className={'te-tours' + (invalid ? ' is-invalid' : '')} data-form-field="Tours">
       {popularList.length > 0 && (
         <div>
           <p className="te-kicker">
